@@ -1,122 +1,65 @@
-# Flask App with MySQL Docker Setup
+# Two-Tier Flask Application Deployment Using Docker and Kubernetes
 
-A small two-tier app: a Flask web app that stores messages in MySQL. Submit a message in the form; it is saved in the database and listed on the page.
+## Project Overview
 
-Stack: Python 3.13, Flask 3.1, gunicorn, PyMySQL, MySQL 8.4.
+This project demonstrates the deployment of a **Two-Tier Flask Application with MySQL** using Docker and Kubernetes. The application allows users to submit messages, which are stored in a MySQL database and displayed on the web interface.
 
-| Route | What it does |
-|---|---|
-| `GET /` | Lists all messages and shows which server answered |
-| `POST /submit` | Saves `new_message` (form field), returns it as JSON |
-| `GET /health` | Returns `{"status":"ok"}` (no database call), used by health checks |
+The project covers containerization, multi-container application deployment, Kubernetes orchestration, and Amazon EKS deployment.
 
-## Prerequisites
+## Architecture Diagram
 
-- Docker with the Compose plugin (`docker compose`)
-- Git (optional, for cloning the repository)
+![Two-Tier Flask Application Architecture](two-tier-architecture.png)
 
-## Run with Docker Compose
+## Technologies Used
 
-1. Clone and enter the repo:
+- Cloud Platform: AWS
+- Containerization: Docker, Docker Compose
+- Container Orchestration: Kubernetes, Amazon EKS
+- Application: Python, Flask
+- Database: MySQL
+- Package Management: Helm
+- Version Control: Git, GitHub
 
-   ```bash
-   git clone https://github.com/LondheShubham153/two-tier-flask-app.git
-   cd two-tier-flask-app
-   ```
+## Project Structure
 
-2. (Optional) set your own database credentials. Without a `.env` file the defaults in `docker-compose.yml` are used.
-
-   ```bash
-   cp .env.example .env   # then edit the passwords
-   ```
-
-3. Start everything:
-
-   ```bash
-   docker compose up --build
-   ```
-
-4. Open http://localhost:5000, send a few messages. The `messages` table is created automatically.
-
-   > On macOS, port 5000 may already be used by *AirPlay Receiver*. Turn it off in System Settings, or change the left side of `"5000:5000"` in `docker-compose.yml`.
-
-5. Stop and remove the containers (`-v` also deletes the database volume):
-
-   ```bash
-   docker compose down        # keep data
-   docker compose down -v     # delete data too
-   ```
-
-`make build`, `make run`, `make stop`, `make test` and `make clean` are shortcuts for the common commands.
-
-## Run without Docker Compose
-
-1. Build the image and create a network:
-
-   ```bash
-   docker build -t flaskapp .
-   docker network create twotier
-   ```
-
-2. Start MySQL:
-
-   ```bash
-   docker run -d \
-       --name mysql \
-       -v mysql-data:/var/lib/mysql \
-       --network=twotier \
-       -e MYSQL_DATABASE=mydb \
-       -e MYSQL_ROOT_PASSWORD=admin \
-       -p 3306:3306 \
-       mysql:8.4
-   ```
-
-3. Start the app (wait a few seconds for MySQL to be ready first):
-
-   ```bash
-   docker run -d \
-       --name flaskapp \
-       --network=twotier \
-       -e MYSQL_HOST=mysql \
-       -e MYSQL_USER=root \
-       -e MYSQL_PASSWORD=admin \
-       -e MYSQL_DB=mydb \
-       -p 5000:5000 \
-       flaskapp:latest
-   ```
-
-## Configuration
-
-The app reads its database settings from environment variables:
-
-| Variable | Default |
-|---|---|
-| `MYSQL_HOST` | `localhost` |
-| `MYSQL_PORT` | `3306` |
-| `MYSQL_USER` | `default_user` |
-| `MYSQL_PASSWORD` | `default_password` |
-| `MYSQL_DB` | `default_db` |
-| `FLASK_DEBUG` | off (`1` enables debug when running `python app.py`) |
-
-## Tests
-
-```bash
-pip install -r requirements-dev.txt
-pytest
+```text
+two-tier-flask-app/
+│
+├── eks-manifests/       # Amazon EKS deployment manifests
+├── k8s/                 # Kubernetes deployment manifests
+├── examples/
+│   └── helm/
+│       └── node-app/    # Helm chart example
+├── templates/           # Flask HTML templates
+├── tests/               # Application tests
+│
+├── app.py               # Flask application
+├── Dockerfile           # Docker build configuration
+├── Dockerfile-multistage
+├── docker-compose.yml   # Multi-container application setup
+├── requirements.txt
+└── README.md
 ```
 
-## What's in the repo
+## Implementation Workflow
 
-| Path | Purpose |
-|---|---|
-| `Dockerfile`, `Dockerfile-multistage` | Container images (the second shows the multi-stage pattern) |
-| `docker-compose.yml`, `Makefile` | Local run |
-| `Jenkinsfile` | CI/CD pipeline |
-| `beanstalk/` | Run the app on AWS Elastic Beanstalk (compose file for Standard Mode, Docker Hub image plus RDS for Cluster Mode) |
-| `k8s/`, `eks-manifests/` | Kubernetes manifests (kubeadm cluster / Amazon EKS) |
-| **`aws/`** | **Step-by-step guide to run this app on AWS: VPC, EC2, RDS, ALB, Auto Scaling, CloudWatch** |
+1. **Application Development:** Developed a Flask application integrated with a MySQL database.
+2. **Containerization:** Created Docker images for the Flask application and configured MySQL using Docker Compose.
+3. **Local Deployment:** Deployed the application locally and verified database connectivity.
+4. **Kubernetes Deployment:** Created Kubernetes manifests for application and database deployment.
+5. **Amazon EKS Deployment:** Prepared Kubernetes manifests for deploying the application on Amazon EKS.
+6. **Helm Examples:** Added a sample Helm chart to demonstrate Kubernetes application packaging and deployment.
 
-## Notes
+## Key Features
 
-- This is a demo setup. For production use real secrets management, TLS and backups.
-- If something fails, check `docker compose logs`.
+- Two-tier architecture using Flask and MySQL.
+- Docker-based application containerization.
+- Multi-container deployment using Docker Compose.
+- Kubernetes deployment manifests.
+- Amazon EKS deployment configuration.
+- Sample Helm chart for learning Helm-based deployments.
+
+## Project Outcome
+
+Successfully developed and containerized a two-tier Flask application with MySQL and prepared Kubernetes configurations for deployment on Amazon EKS. The repository also includes a Helm chart example to demonstrate Kubernetes package management.
+
